@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>保护环境 人人有责 - 垃圾分类科普H5</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --primary: #2e7d32;
+      --light-green: #81c784;
+      --recycle: #1976d2;
+      --kitchen: #f57c00;
+      --harmful: #d32f2f;
+      --other: #616161;
+      --white: #fff;
+      --light: #f5f5f5;
+    }
+
+    body {
+      background: var(--light);
+      line-height: 1.6;
+    }
+
+    /* 导航栏 */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: var(--primary);
+      padding: 15px 20px;
+      z-index: 999;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      color: white;
+      margin-left: 15px;
+      text-decoration: none;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--light-green);
+    }
+
+    /* 轮播banner */
+    .banner {
+      margin-top: 70px;
+      height: 90vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      padding: 20px;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 0;
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    .banner-content {
+      position: relative;
+      z-index: 2;
+      max-width: 850px;
+    }
+
+    .banner-content h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      animation: fadeIn 1.5s;
+    }
+
+    .banner-content p {
+      font-size: 22px;
+      margin: 0 auto 30px;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: #1b5e20;
+      transform: translateY(-3px);
+    }
+
+    /* 轮播指示器 */
+    .dots {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 3;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .dot.active {
+      background: white;
+      width:25px;
+      border-radius:10px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 内容容器 */
+    .container {
+      max-width: 1200px;
+      margin: 60px auto;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 32px;
+      color: var(--primary);
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: "";
+      width: 80px;
+      height: 4px;
+      background: var(--light-green);
+      display: block;
+      margin: 10px auto;
+      border-radius: 2px;
+    }
+
+    /* 卡片 */
+    .waste-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 60px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .card i {
+      font-size: 50px;
+      margin-bottom: 15px;
+    }
+
+    .card h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .recycle { color: var(--recycle); }
+    .kitchen { color: var(--kitchen); }
+    .harmful { color: var(--harmful); }
+    .other { color: var(--other); }
+
+    /* 详情 */
+    .detail-box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .detail-box h2 {
+      color: var(--primary);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 扩展知识 */
+    .extra-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin: 40px 0;
+    }
+
+    .tip-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      border-left: 5px solid var(--primary);
+    }
+
+    .tip-card h3 {
+      color: var(--primary);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 视频模块 */
+    .video-box {
+      background: white;
+      padding:30px;
+      border-radius:15px;
+      text-align:center;
+      margin:40px 0;
+    }
+
+    .video-box iframe {
+      width:100%;
+      height:450px;
+      border-radius:15px;
+      border:none;
+    }
+
+    /* 测验 */
+    .quiz-box {
+      background:white;
+      padding:30px;
+      border-radius:15px;
+      margin:40px 0;
+    }
+
+    .quiz-item {
+      margin:20px 0;
+      padding:15px;
+      border-radius:10px;
+      background:#f9f9f9;
+    }
+
+    .quiz-btn {
+      margin:5px;
+      padding:8px 16px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      background:var(--primary);
+      color:white;
+    }
+
+    /* 承诺墙 */
+    .promise {
+      background: linear-gradient(135deg, #2e7d32, #81c784);
+      color:white;
+      padding:40px;
+      border-radius:15px;
+      text-align:center;
+      margin:40px 0;
+    }
+
+    /* 行动倡议 */
+    .action {
+      background: var(--primary);
+      color: white;
+      padding: 50px 20px;
+      text-align: center;
+      border-radius: 15px;
+      margin: 60px 0;
+    }
+
+    /* 底部 */
+    footer {
+      background: #222;
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    footer a {
+      color: var(--light-green);
+      text-decoration: none;
+      margin: 0 10px;
+    }
+
+    /* 移动端适配 */
+    @media (max-width: 768px) {
+      .banner-content h1 { font-size: 28px; }
+      .banner-content p { font-size: 16px; }
+      .nav-links { display: none; }
+      .logo { font-size: 18px; }
+      .video-box iframe { height:220px; }
+      .waste-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+      .card { padding: 20px 15px; }
+      .card i { font-size: 40px; }
+      .card h3 { font-size: 18px; }
+      .detail-box { padding: 20px; }
+      .extra-grid { grid-template-columns: 1fr; gap: 15px; }
+      .tip-card { padding: 20px; }
+      .quiz-box { padding: 20px; }
+      .section-title { font-size: 24px; }
+      .banner { height: 60vh; }
+      .btn { padding: 10px 20px; font-size: 16px; }
+      .action { padding: 30px 15px; }
+      footer p { font-size: 12px; }
+    }
+
+    @media (max-width: 480px) {
+      .banner-content h1 { font-size: 22px; }
+      .banner-content p { font-size: 14px; }
+      .waste-grid { grid-template-columns: 1fr; }
+      .video-box video { height: 180px; }
+      .quiz-btn { padding: 6px 12px; font-size: 14px; }
+      .promise { padding: 25px 15px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 导航 -->
+  <nav>
+    <div class="nav-container">
+      <div class="logo"><i class="fas fa-leaf"></i> 绿色环保</div>
+      <div class="nav-links">
+        <a href="#home">首页</a>
+        <a href="#sort">垃圾分类</a>
+        <a href="#video">科普视频</a>
+        <a href="#quiz">小测验</a>
+        <a href="#action">环保倡议</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 5张图轮播 -->
+  <section class="banner" id="home">
+    <div class="slide active" style="background-image:url('https://pic.baike.soso.com/ugc/baikepic2/25802/cut-20220714161202-1499949999_png/0')">
+      <div class="banner-content">
+        <h1>保护环境 人人有责</h1>
+        <p>垃圾分类，从我做起，共建绿色美好家园</p>
+        <a href="#sort" class="btn">开始学习</a>
+      </div>
+    </div>
+    <div class="slide" style="background-image:url('https://img0.baidu.com/it/u=841760252,2566869524&fm=253&fmt=auto&app=138')">
+      <div class="banner-content">
+        <h1>绿色低碳 守护地球</h1>
+        <p>节约资源，减少污染，让生活更美好</p>
+        <a href="#knowledge" class="btn">环保知识</a>
+      </div>
+    </div>
+    <div class="slide" style="background-image:url('https://img2.baidu.com/it/u=115312014,350734390&fm=253&fmt=auto')">
+      <div class="banner-content">
+        <h1>垃圾分类 变废为宝</h1>
+        <p>正确分类，资源循环，共创洁净环境</p>
+        <a href="#sort" class="btn">学习分类</a>
+      </div>
+    </div>
+    <div class="slide" style="background-image:url('https://img1.baidu.com/it/u=2634281985,1723406297&fm=253&fmt=auto')">
+      <div class="banner-content">
+        <h1>低碳生活 人人践行</h1>
+        <p>绿色出行，节约水电，爱护自然</p>
+        <a href="#action" class="btn">立即行动</a>
+      </div>
+    </div>
+    <div class="slide" style="background-image:url('https://img0.baidu.com/it/u=1278193439,2271572960&fm=253&fmt=auto')">
+      <div class="banner-content">
+        <h1>守护绿水青山</h1>
+        <p>建设美丽中国，我们一起努力</p>
+        <a href="#promise" class="btn">环保承诺</a>
+      </div>
+    </div>
+
+    <div class="dots">
+      <div class="dot active" onclick="go(0)"></div>
+      <div class="dot" onclick="go(1)"></div>
+      <div class="dot" onclick="go(2)"></div>
+      <div class="dot" onclick="go(3)"></div>
+      <div class="dot" onclick="go(4)"></div>
+    </div>
+  </section>
+
+  <div class="container">
+    <h2 class="section-title" id="sort">四大垃圾分类科普</h2>
+    <div class="waste-grid">
+      <div class="card" onclick="location.href='#recycle'"><i class="fas fa-sync-alt recycle"></i><h3>可回收物</h3><p>纸、塑料、玻璃、金属</p></div>
+      <div class="card" onclick="location.href='#kitchen'"><i class="fas fa-apple-alt kitchen"></i><h3>厨余垃圾</h3><p>剩菜、果皮、菜叶</p></div>
+      <div class="card" onclick="location.href='#harmful'"><i class="fas fa-biohazard harmful"></i><h3>有害垃圾</h3><p>电池、药品、灯管</p></div>
+      <div class="card" onclick="location.href='#other'"><i class="fas fa-trash other"></i><h3>其他垃圾</h3><p>一次性餐具、烟头</p></div>
+    </div>
+
+    <div class="detail-box" id="recycle"><h2><i class="fas fa-sync-alt recycle"></i> 可回收物</h2><p>适宜回收利用的生活废弃物，包括纸张、塑料、玻璃、金属、织物等。</p><p><strong>回收价值：</strong>1吨废纸=少砍17棵树，1吨塑料=节约1吨石油。</p></div>
+    <div class="detail-box" id="kitchen"><h2><i class="fas fa-apple-alt kitchen"></i> 厨余垃圾</h2><p>日常生活产生的易腐垃圾，可发酵成有机肥与沼气。</p><p><strong>举例：</strong>剩菜剩饭、瓜果皮核、茶叶渣、骨头。</p></div>
+    <div class="detail-box" id="harmful"><h2><i class="fas fa-biohazard harmful"></i> 有害垃圾</h2><p>对人体和环境有害的废弃物，需单独安全处理。</p><p><strong>举例：</strong>废电池、过期药品、废油漆、废灯管。</p></div>
+    <div class="detail-box" id="other"><h2><i class="fas fa-trash other"></i> 其他垃圾</h2><p>难以回收的废弃物，采取卫生填埋、焚烧处理。</p><p><strong>举例：</strong>污染纸张、尿不湿、尘土、一次性餐具。</p></div>
+
+    <h2 class="section-title" id="knowledge">垃圾分类意义 & 环保知识</h2>
+    <div class="extra-grid">
+      <div class="tip-card"><h3><i class="fas fa-seedling"></i> 分类意义</h3><p>✅ 减少土地污染<br>✅ 资源再生利用<br>✅ 降低处理成本<br>✅ 守护健康生活</p></div>
+      <div class="tip-card"><h3><i class="fas fa-lightbulb"></i> 环保妙招</h3><p>✅ 随手关灯关水<br>✅ 减少一次性用品<br>✅ 绿色出行<br>✅ 节约粮食</p></div>
+      <div class="tip-card"><h3><i class="fas fa-recycle"></i> 回收价值</h3><p>✅ 废纸→再生纸<br>✅ 塑料→新材料<br>✅ 玻璃→新制品<br>✅ 金属→重冶炼</p></div>
+    </div>
+
+    <h2 class="section-title" id="video">垃圾分类科普视频</h2>
+    <div class="video-box">
+      <video src="40b3efeb5d426586facc55746ae6b546.mp4" controls width="100%" height="450px" style="border-radius:15px; cursor: pointer;" onclick="this.paused ? this.play() : this.pause()"></video>
+    </div>
+
+    <h2 class="section-title" id="quiz">垃圾分类小测验</h2>
+    <div class="quiz-box" style="text-align: center;">
+      <p style="font-size: 18px; margin-bottom: 20px;">点击下方按钮进入垃圾分类知识与互动小游戏</p>
+      <a href="quiz.html" class="btn" style="font-size: 18px; padding: 15px 40px;">🎮 开始学习与游戏</a>
+    </div>
+
+    <div class="promise" id="promise">
+      <h2>🌱 环保公约承诺书</h2>
+      <p style="margin:20px 0; font-size:18px;">
+        我承诺：做好垃圾分类、节约资源、绿色出行、爱护环境、守护地球家园！
+      </p>
+      <button class="btn" style="background:white; color:var(--primary)" onclick="alert('感谢你做出环保承诺！')">我承诺</button>
+    </div>
+  </div>
+
+  <section class="action" id="action">
+    <h2>环保行动倡议</h2>
+    <p>地球是我们共同的家园，让我们从垃圾分类做起，不乱扔垃圾、节约资源、绿色出行，用行动守护绿水青山！</p>
+    <a href="#home" class="btn" style="background:white; color:var(--primary)">返回顶部</a>
+  </section>
+
+  <footer>
+    <p>© 2025 保护环境 人人有责 | 垃圾分类H5可视化设计</p>
+    <p><a href="#home">首页</a> | <a href="#sort">分类</a> | <a href="#video">视频</a> | <a href="#quiz">测验</a></p>
+  </footer>
+
+  <script>
+    let cur = 0;
+    const s = document.querySelectorAll('.slide');
+    const d = document.querySelectorAll('.dot');
+    function show(){s.forEach((e,i)=>{e.classList.toggle('active',i===cur);d[i].classList.toggle('active',i===cur);})}
+    function go(i){cur=i;show();}
+    setInterval(()=>{cur=(cur+1)%s.length;show();},4000)
+  </script>
+</body>
+</html>

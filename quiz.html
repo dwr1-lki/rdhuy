@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>垃圾分类知识与互动游戏</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    :root {
+      --primary: #2e7d32;
+      --light-green: #81c784;
+      --recycle: #1976d2;
+      --kitchen: #f57c00;
+      --harmful: #d32f2f;
+      --other: #616161;
+      --white: #fff;
+      --light: #f5f5f5;
+    }
+
+    body {
+      background: var(--light);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 28px;
+      color: var(--primary);
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: "";
+      width: 60px;
+      height: 3px;
+      background: var(--light-green);
+      display: block;
+      margin: 8px auto;
+      border-radius: 2px;
+    }
+
+    /* 知识卡片 */
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .knowledge-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      border-top: 5px solid;
+      transition: 0.3s;
+    }
+
+    .knowledge-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .knowledge-card.recycle { border-color: var(--recycle); }
+    .knowledge-card.kitchen { border-color: var(--kitchen); }
+    .knowledge-card.harmful { border-color: var(--harmful); }
+    .knowledge-card.other { border-color: var(--other); }
+
+    .knowledge-card h3 {
+      font-size: 20px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .knowledge-card ul {
+      list-style: none;
+      padding-left: 10px;
+    }
+
+    .knowledge-card li {
+      padding: 5px 0;
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .knowledge-card li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+    }
+
+    /* 游戏区域 */
+    .game-area {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--light);
+    }
+
+    .score {
+      font-size: 20px;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .timer {
+      font-size: 18px;
+      color: var(--harmful);
+      font-weight: bold;
+    }
+
+    .game-question {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .game-question h3 {
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .item-image {
+      width: 120px;
+      height: 120px;
+      background: var(--light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      font-size: 60px;
+    }
+
+    .game-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .game-btn {
+      padding: 15px 25px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .game-btn.recycle { background: #e3f2fd; color: var(--recycle); border: 2px solid var(--recycle); }
+    .game-btn.kitchen { background: #fff3e0; color: var(--kitchen); border: 2px solid var(--kitchen); }
+    .game-btn.harmful { background: #ffebee; color: var(--harmful); border: 2px solid var(--harmful); }
+    .game-btn.other { background: #f5f5f5; color: var(--other); border: 2px solid var(--other); }
+
+    .game-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    .game-btn:active {
+      transform: translateY(-1px);
+    }
+
+    /* 结果弹窗 */
+    .result-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .result-modal.active {
+      display: flex;
+    }
+
+    .result-content {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .result-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .result-content h2 {
+      color: var(--primary);
+      margin-bottom: 15px;
+    }
+
+    .result-content p {
+      font-size: 18px;
+      margin-bottom: 25px;
+      color: #666;
+    }
+
+    .result-score {
+      font-size: 36px;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 20px 0;
+    }
+
+    .btn {
+      padding: 12px 35px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: #1b5e20;
+      transform: translateY(-2px);
+    }
+
+    .btn.secondary {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      margin-left: 10px;
+    }
+
+    .btn.secondary:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* 返回按钮 */
+    .back-link {
+      display: inline-block;
+      margin-bottom: 30px;
+      padding: 10px 20px;
+      background: white;
+      color: var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: 0.3s;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .back-link:hover {
+      transform: translateX(-3px);
+    }
+
+    /* 知识百科 */
+    .knowledge-section {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+
+    .knowledge-section h3 {
+      color: var(--primary);
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+
+    .knowledge-section p {
+      color: #666;
+      line-height: 1.8;
+      margin-bottom: 15px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .stat-card {
+      background: var(--light);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .stat-card .label {
+      font-size: 14px;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    /* 移动端适配 */
+    @media (max-width: 768px) {
+      header h1 { font-size: 22px; flex-direction: column; gap: 5px; }
+      .container { margin: 20px auto; padding: 0 15px; }
+      .knowledge-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+      .knowledge-card { padding: 20px 15px; }
+      .knowledge-card h3 { font-size: 16px; }
+      .knowledge-card li { font-size: 14px; }
+      .game-area { padding: 20px; }
+      .game-header { flex-direction: column; gap: 10px; text-align: center; }
+      .game-question h3 { font-size: 18px; }
+      .item-image { width: 100px; height: 100px; font-size: 50px; }
+      .game-options { grid-template-columns: 1fr; gap: 10px; }
+      .game-btn { padding: 12px 20px; font-size: 16px; }
+      .section-title { font-size: 22px; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-card .number { font-size: 24px; }
+      .stat-card .label { font-size: 12px; }
+      .result-content { padding: 30px 20px; }
+      .btn { padding: 10px 25px; font-size: 16px; }
+    }
+
+    @media (max-width: 480px) {
+      header h1 { font-size: 18px; }
+      .knowledge-grid { grid-template-columns: 1fr; }
+      .item-image { width: 80px; height: 80px; font-size: 40px; }
+      .game-btn { padding: 10px 15px; font-size: 14px; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .score, .timer { font-size: 16px; }
+      .result-icon { font-size: 60px; }
+      .result-score { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fas fa-gamepad"></i> 垃圾分类知识与互动游戏</h1>
+  </header>
+
+  <div class="container">
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> 返回首页</a>
+
+    <!-- 垃圾分类知识 -->
+    <h2 class="section-title">📚 垃圾分类知识百科</h2>
+    
+    <div class="knowledge-grid">
+      <div class="knowledge-card recycle">
+        <h3><i class="fas fa-sync-alt" style="color: var(--recycle)"></i> 可回收物</h3>
+        <ul>
+          <li>纸张：报纸、书本、纸箱</li>
+          <li>塑料：瓶、盒、袋</li>
+          <li>玻璃：瓶、罐、杯</li>
+          <li>金属：易拉罐、金属制品</li>
+          <li>织物：旧衣物、布料</li>
+        </ul>
+      </div>
+      
+      <div class="knowledge-card kitchen">
+        <h3><i class="fas fa-apple-alt" style="color: var(--kitchen)"></i> 厨余垃圾</h3>
+        <ul>
+          <li>剩菜剩饭：米饭、面条、骨头</li>
+          <li>瓜果皮核：苹果核、香蕉皮</li>
+          <li>菜叶菜根：各种蔬菜</li>
+          <li>茶叶渣、咖啡渣</li>
+          <li>过期食品</li>
+        </ul>
+      </div>
+      
+      <div class="knowledge-card harmful">
+        <h3><i class="fas fa-biohazard" style="color: var(--harmful)"></i> 有害垃圾</h3>
+        <ul>
+          <li>电池：干电池、蓄电池</li>
+          <li>灯管：荧光灯、LED灯</li>
+          <li>药品：过期药品、医疗用品</li>
+          <li>油漆、杀虫剂</li>
+          <li>化妆品：过期护肤品</li>
+        </ul>
+      </div>
+      
+      <div class="knowledge-card other">
+        <h3><i class="fas fa-trash" style="color: var(--other)"></i> 其他垃圾</h3>
+        <ul>
+          <li>一次性餐具：筷子、餐盒</li>
+          <li>纸巾、湿巾</li>
+          <li>尿不湿、卫生巾</li>
+          <li>烟头、口香糖</li>
+          <li>陶瓷、玻璃制品</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 环保数据 -->
+    <div class="knowledge-section">
+      <h3><i class="fas fa-chart-bar"></i> 垃圾分类的重要数据</h3>
+      <p>垃圾分类不仅能美化环境，还能带来巨大的经济效益和社会效益。以下是一些令人振奋的数据：</p>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="number">17棵</div>
+          <div class="label">1吨废纸可少砍的树木</div>
+        </div>
+        <div class="stat-card">
+          <div class="number">1吨</div>
+          <div class="label">1吨塑料可节约的石油</div>
+        </div>
+        <div class="stat-card">
+          <div class="number">80%</div>
+          <div class="label">垃圾填埋的土地污染率</div>
+        </div>
+        <div class="stat-card">
+          <div class="number">30%</div>
+          <div class="label">正确分类可减少处理成本</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 互动游戏 -->
+    <h2 class="section-title">🎮 垃圾分类小游戏</h2>
+    
+    <div class="game-area">
+      <div class="game-header">
+        <div class="score">得分：<span id="score">0</span></div>
+        <div class="timer">⏱️ 时间：<span id="timer">30</span>秒</div>
+      </div>
+
+      <div class="game-question">
+        <h3>请将以下物品分类：</h3>
+        <div class="item-image" id="itemImage">❓</div>
+        <p id="itemName">？</p>
+      </div>
+
+      <div class="game-options">
+        <button class="game-btn recycle" onclick="checkAnswer('recycle')"><i class="fas fa-sync-alt"></i> 可回收物</button>
+        <button class="game-btn kitchen" onclick="checkAnswer('kitchen')"><i class="fas fa-apple-alt"></i> 厨余垃圾</button>
+        <button class="game-btn harmful" onclick="checkAnswer('harmful')"><i class="fas fa-biohazard"></i> 有害垃圾</button>
+        <button class="game-btn other" onclick="checkAnswer('other')"><i class="fas fa-trash"></i> 其他垃圾</button>
+      </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="result-modal" id="resultModal">
+      <div class="result-content">
+        <div class="result-icon" id="resultIcon">🎉</div>
+        <h2 id="resultTitle">游戏结束！</h2>
+        <p>你的最终得分：</p>
+        <div class="result-score" id="finalScore">0</div>
+        <p id="resultMessage"></p>
+        <button class="btn" onclick="restartGame()">🔄 再玩一次</button>
+        <button class="btn secondary" onclick="closeModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      { name: '矿泉水瓶', icon: '🍶', answer: 'recycle' },
+      { name: '苹果核', icon: '🍎', answer: 'kitchen' },
+      { name: '废旧电池', icon: '🔋', answer: 'harmful' },
+      { name: '一次性筷子', icon: '🥢', answer: 'other' },
+      { name: '报纸', icon: '📰', answer: 'recycle' },
+      { name: '剩米饭', icon: '🍚', answer: 'kitchen' },
+      { name: '过期药品', icon: '💊', answer: 'harmful' },
+      { name: '卫生纸', icon: '🧻', answer: 'other' },
+      { name: '玻璃瓶', icon: '🍾', answer: 'recycle' },
+      { name: '香蕉皮', icon: '🍌', answer: 'kitchen' },
+      { name: '荧光灯管', icon: '💡', answer: 'harmful' },
+      { name: '尿不湿', icon: '🧴', answer: 'other' },
+      { name: '易拉罐', icon: '🥤', answer: 'recycle' },
+      { name: '骨头', icon: '🍖', answer: 'kitchen' },
+      { name: '油漆桶', icon: '🖌️', answer: 'harmful' },
+      { name: '烟头', icon: '🚬', answer: 'other' },
+      { name: '旧衣服', icon: '👕', answer: 'recycle' },
+      { name: '茶叶渣', icon: '🍵', answer: 'kitchen' },
+      { name: '杀虫剂', icon: '🧪', answer: 'harmful' },
+      { name: '陶瓷碎片', icon: '🏺', answer: 'other' }
+    ];
+
+    let score = 0;
+    let timeLeft = 30;
+    let currentItem = null;
+    let timer = null;
+    let usedItems = [];
+
+    function getRandomItem() {
+      const availableItems = items.filter(item => !usedItems.includes(item.name));
+      if (availableItems.length === 0) {
+        usedItems = [];
+        return items[Math.floor(Math.random() * items.length)];
+      }
+      return availableItems[Math.floor(Math.random() * availableItems.length)];
+    }
+
+    function showItem() {
+      currentItem = getRandomItem();
+      usedItems.push(currentItem.name);
+      document.getElementById('itemImage').textContent = currentItem.icon;
+      document.getElementById('itemName').textContent = currentItem.name;
+    }
+
+    function checkAnswer(answer) {
+      if (answer === currentItem.answer) {
+        score += 10;
+        document.getElementById('score').textContent = score;
+        showItem();
+      } else {
+        score = Math.max(0, score - 5);
+        document.getElementById('score').textContent = score;
+      }
+    }
+
+    function startTimer() {
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(timer);
+      document.getElementById('finalScore').textContent = score;
+      
+      let icon = '🎉';
+      let message = '';
+      
+      if (score >= 180) {
+        icon = '🏆';
+        message = '太棒了！你是垃圾分类大师！';
+      } else if (score >= 120) {
+        icon = '🥇';
+        message = '优秀！垃圾分类知识掌握得很好！';
+      } else if (score >= 60) {
+        icon = '🥈';
+        message = '不错！继续加油学习垃圾分类！';
+      } else {
+        icon = '📚';
+        message = '需要多学习垃圾分类知识哦！';
+      }
+      
+      document.getElementById('resultIcon').textContent = icon;
+      document.getElementById('resultMessage').textContent = message;
+      document.getElementById('resultModal').classList.add('active');
+    }
+
+    function restartGame() {
+      score = 0;
+      timeLeft = 30;
+      usedItems = [];
+      document.getElementById('score').textContent = score;
+      document.getElementById('timer').textContent = timeLeft;
+      document.getElementById('resultModal').classList.remove('active');
+      showItem();
+      startTimer();
+    }
+
+    function closeModal() {
+      document.getElementById('resultModal').classList.remove('active');
+    }
+
+    // 初始化游戏
+    showItem();
+    startTimer();
+  </script>
+</body>
+</html>
